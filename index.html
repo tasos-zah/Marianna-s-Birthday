@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="el">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -221,10 +220,27 @@
         }
 
         .sg {
-            margin-top: 10px;
+            margin-top: 16px;
             text-align: right;
-            font-style: italic;
-            color: #9B7A96
+            white-space: pre-line;
+            font: italic 500 25px/1.25 Alegreya, Georgia, "Times New Roman", serif;
+            color: #C2476F
+        }
+
+        .sg::before {
+            content: "";
+            display: block;
+            width: 64px;
+            height: 2px;
+            margin: 0 0 12px auto;
+            border-radius: 2px;
+            background: linear-gradient(90deg, transparent, #F2B8CC)
+        }
+
+        .sg::after {
+            content: " ♥";
+            font-size: .7em;
+            color: #F2849F
         }
 
         @keyframes fade {
@@ -450,7 +466,7 @@
         }
 
         #end .big {
-            font-size: clamp(26px, 8vw, 30px);
+            font-size: clamp(26px, 8vw, 26px);
             margin-bottom: 12px
         }
 
@@ -458,11 +474,7 @@
             font: 17px/1.55 Georgia, "Times New Roman", serif;
             white-space: pre-line;
             text-align: left;
-            color: #5B3F57
-        }
-
-        #end .sg {
-            margin-top: 12px
+            color: #B04A78
         }
 
         #hm3 {
@@ -486,6 +498,72 @@
             font-size: 13px;
             opacity: .6;
             margin: 0 0 12px
+        }
+
+        @media (max-width:899px) {
+            #end {
+                inset: 0 0 auto 0;
+                height: 100dvh;
+                overflow: hidden;
+                padding: 14px 16px calc(14px + env(safe-area-inset-bottom))
+            }
+
+            #end .env {
+                flex: 1 1 0;
+                min-height: 0;
+                margin-top: 0;
+                display: flex;
+                flex-direction: column
+            }
+
+            #end .flap {
+                flex: none;
+                height: 84px
+            }
+
+            #end .ebody {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                padding: 12px 12px 0
+            }
+
+            #end .paper {
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                padding: 16px 16px 92px
+            }
+
+            #end .big {
+                flex: none;
+                align-self: flex-start;
+            }
+
+            #end .wt {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-right: 4px
+            }
+
+            #end .pocket {
+                height: 84px
+            }
+
+            #hm3 {
+                flex: none;
+                width: min(28vw, 110px);
+                margin-top: 8px
+            }
+
+            #end button {
+                flex: none;
+                margin: 8px 0 0
+            }
         }
 
         @media (min-width:900px) {
@@ -545,6 +623,8 @@
             }
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,500&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -646,12 +726,12 @@
     </script>
     <script src="texts.js"></script>
     <script>
-        /* ====== Settings ====== */
+        /* OPTIONS */
         const CFG = {
             endpoint: "https://api.web3forms.com/submit",
-            key: window.WEB3FORMS_KEY||"ΒΑΛΕ_ΕΔΩ_ΤΟ_KEY" // key from file config.js . If there isn't a key the demo mode is activated
+            key: window.WEB3FORMS_KEY || "ΒΑΛΕ_ΕΔΩ_ΤΟ_KEY" // key from config.js file
         };
-        const T = window.TEXTS; // texts are in the file texts.js
+        const T = window.TEXTS; // texts at texts.js file. If there isn't a key the demo mode is activated
         if (!T) {
             document.body.innerHTML = "<p style='padding:24px'>Λείπει ή έχει λάθος το αρχείο texts.js" + (window.TEXTS_ERR ? "<br><small>" + window.TEXTS_ERR + "</small>" : "") + "</p>";
             throw new Error("texts.js missing")
@@ -1028,7 +1108,6 @@
             show(`<h2>${T.sentTitle}</h2><p>${T.sentText}</p><button id="op">${T.openLetter}</button>`);
             $("op").onclick = finale;
         }
-        
         /* ---- Finale ---- */
         const fx = $("fx"),
             g2 = fx.getContext("2d"),
@@ -1109,7 +1188,7 @@
             const F = T.finale;
             const e = document.createElement("div");
             e.id = "end";
-            e.innerHTML = `<div class="env"><div class="flap"></div><div class="ebody"><div class="paper"><div class="big">${F.title}${F.name?" "+F.name:""}!</div><div class="wt">${F.wish}</div>${F.sign?`<div class="sg">${F.sign}</div>`:""}</div><div class="pocket"></div></div></div><svg id="hm3" viewBox="30 622 170 144"></svg><button id="enc">${T.again}</button>`;
+            e.innerHTML = `<div class="env"><div class="flap"></div><div class="ebody"><div class="paper"><div class="big">${F.title}${F.name?", "+F.name:""}!</div><div class="wt">${F.wish}${F.sign?`<div class="sg">${F.sign}</div>`:""}</div></div><div class="pocket"></div></div></div><svg id="hm3" viewBox="30 622 170 144"></svg><button id="enc">${T.again}</button>`;
             document.body.appendChild(e);
             const m = $("mk").cloneNode(true);
             m.removeAttribute("transform");
