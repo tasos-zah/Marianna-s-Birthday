@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live επισκέπτες</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6B4A66;background:radial-gradient(circle at 15% 15%,#F8D7E3 0,transparent 45%),radial-gradient(circle at 85% 85%,#E7DAF7 0,transparent 45%),#FFF3E8}
+.card{width:100%;max-width:440px;background:#fff;border:3px solid #F2B8CC;border-radius:26px;padding:26px 24px;text-align:center;box-shadow:0 10px 30px #e58bae33}
+.label{font-size:18px;font-weight:700}
+#n{font-size:96px;font-weight:900;line-height:1.1;color:#C2476F}
+.small{font-size:13px;opacity:.65;margin:6px 0}
+ul{list-style:none;margin:16px 0 0;padding:0;text-align:left}
+li{padding:9px 12px;margin-bottom:6px;background:#FFF8EF;border-radius:12px;font-size:14px}
+</style></head><body>
+<div class="card">
+ <div class="label">Τώρα στη σελίδα</div>
+ <div id="n">0</div>
+ <div id="st" class="small">Σύνδεση…</div>
+ <ul id="l"></ul>
+ <div id="u" class="small"></div>
+</div>
+<script>
+const TOPIC="mk-045691adb7291209eeb9",LIVE=70000;   // «μέσα» = έστειλε σήμα τα τελευταία 70 δευτερόλεπτα
+const m=new Map(),$=id=>document.getElementById(id);
+const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=10m");
+es.onopen=()=>{$("st").textContent="Συνδεδεμένο ✓"};
+es.onerror=()=>{$("st").textContent="Επανασύνδεση…"};
+es.onmessage=e=>{try{
+ const ev=JSON.parse(e.data);if(ev.event!=="message")return;
+ const d=JSON.parse(ev.message),t=ev.time*1000,p=m.get(d.i);
+ if(p&&p.t>t)return;
+ m.set(d.i,{t,d:d.d,s:d.s,b:d.b});
+}catch(x){}};
+function draw(){
+ const now=Date.now(),on=[...m.entries()].filter(([k,v])=>!v.b&&now-v.t<LIVE).sort((a,b)=>b[1].t-a[1].t);
+ $("n").textContent=on.length;
+ const ul=$("l");ul.textContent="";
+ on.forEach(([k,v])=>{const li=document.createElement("li");li.textContent=k.slice(0,8)+" · "+v.d+" · "+v.s+" · πριν "+Math.max(0,Math.round((now-v.t)/1000))+"″";ul.appendChild(li)});
+ $("u").textContent="Διαφορετικές συσκευές τα τελευταία 10 λεπτά: "+m.size;
+}
+setInterval(draw,1000);draw();
+</script></body></html>
