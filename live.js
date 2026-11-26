@@ -1,4 +1,8 @@
+/* Live επισκέπτες + ιστορικό επισκέψεων με το σημείο που έφτασε ο καθένας.
+   Το ιστορικό χρειάζεται τα LIVE_LOG_URL και LIVE_WRITE_KEY στο config.js.
+   Το live.html διαβάζει τα «είμαι εδώ» που στέλνονται στο ntfy.sh και μετράει πόσοι είναι μέσα. */
 (function(){
+ try{if(localStorage.liveIgnore==="1")return}catch(e){}   /* συσκευή «διαχειριστή»: δεν καταγράφεται */
  var TOPIC="mk-045691adb7291209eeb9",URL="https://ntfy.sh/"+TOPIC,EVERY=30000;
  var id;try{id=localStorage.vid||(localStorage.vid=Math.random().toString(36).slice(2))}catch(e){id=Math.random().toString(36).slice(2)}
  var ua=navigator.userAgent,dev=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":"Υπολογιστής";

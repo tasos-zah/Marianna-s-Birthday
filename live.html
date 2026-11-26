@@ -32,6 +32,7 @@ button{background:#E58BAE;color:#fff;border:0;font-weight:700;cursor:pointer}
  <div id="h"></div>
  <button id="rf" style="display:none">Ανανέωση</button>
 </div>
+<div class="small" id="ig" style="text-align:center"></div>
 </div>
 <script src="config.js"></script>
 <script>
@@ -70,7 +71,7 @@ function hist(){
  box.textContent="Φόρτωση…";$("rf").style.display="none";
  fetch(LOGURL+"?k="+encodeURIComponent(k)+"&n=100").then(r=>r.json()).then(j=>{
   if(!j.ok){localStorage.removeItem("liveKey");box.textContent="Λάθος κωδικός. Ανανέωσε τη σελίδα και ξαναδοκίμασε.";return}
-  box.textContent="";$("rf").style.display="inline-block";
+  box.textContent="";$("rf").style.display="inline-block";if(localStorage.liveIgnore==null)localStorage.liveIgnore="1";igUI();
   if(!j.rows.length){box.textContent="Καμία επίσκεψη ακόμα.";return}
   j.rows.forEach(r=>{
    const dt=document.createElement("details"),sm=document.createElement("summary"),p=document.createElement("div");
@@ -80,5 +81,13 @@ function hist(){
   });
  }).catch(()=>{box.textContent="Δεν φορτώθηκε το ιστορικό."});
 }
-$("rf").onclick=hist;hist();
+function igUI(){
+ const on=localStorage.liveIgnore==="1",box=$("ig");box.textContent="";
+ const t=document.createElement("span");
+ t.textContent=on?"Αυτή η συσκευή δεν καταγράφεται όταν ανοίγει την κανονική σελίδα. ":"Αυτή η συσκευή καταγράφεται όταν ανοίγει την κανονική σελίδα. ";
+ const b=document.createElement("button");b.textContent=on?"Να καταγράφεται ξανά":"Να μην καταγράφεται";
+ b.onclick=()=>{localStorage.liveIgnore=on?"0":"1";igUI()};
+ box.append(t,b);
+}
+$("rf").onclick=hist;hist();igUI();
 </script></body></html>
