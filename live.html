@@ -5,14 +5,21 @@
 <title>Live επισκέπτες</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6B4A66;background:radial-gradient(circle at 15% 15%,#F8D7E3 0,transparent 45%),radial-gradient(circle at 85% 85%,#E7DAF7 0,transparent 45%),#FFF3E8}
-.card{width:100%;max-width:440px;background:#fff;border:3px solid #F2B8CC;border-radius:26px;padding:26px 24px;text-align:center;box-shadow:0 10px 30px #e58bae33}
+body{margin:0;min-height:100dvh;display:grid;place-items:start center;padding:20px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6B4A66;background:radial-gradient(circle at 15% 15%,#F8D7E3 0,transparent 45%),radial-gradient(circle at 85% 85%,#E7DAF7 0,transparent 45%),#FFF3E8}
+.card{width:100%;max-width:520px;background:#fff;border:3px solid #F2B8CC;border-radius:26px;padding:26px 24px;text-align:center;box-shadow:0 10px 30px #e58bae33;margin-bottom:16px}
 .label{font-size:18px;font-weight:700}
 #n{font-size:96px;font-weight:900;line-height:1.1;color:#C2476F}
 .small{font-size:13px;opacity:.65;margin:6px 0}
 ul{list-style:none;margin:16px 0 0;padding:0;text-align:left}
 li{padding:9px 12px;margin-bottom:6px;background:#FFF8EF;border-radius:12px;font-size:14px}
+h3{margin:0 0 12px}
+details{text-align:left;background:#FFF8EF;border-radius:12px;margin-bottom:6px;padding:9px 12px;font-size:14px}
+summary{cursor:pointer}
+.det{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;opacity:.85}
+input,button{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid #F8D7E3;margin:4px}
+button{background:#E58BAE;color:#fff;border:0;font-weight:700;cursor:pointer}
 </style></head><body>
+<div>
 <div class="card">
  <div class="label">Τώρα στη σελίδα</div>
  <div id="n">0</div>
@@ -20,6 +27,13 @@ li{padding:9px 12px;margin-bottom:6px;background:#FFF8EF;border-radius:12px;font
  <ul id="l"></ul>
  <div id="u" class="small"></div>
 </div>
+<div class="card">
+ <h3>Ιστορικό επισκέψεων</h3>
+ <div id="h"></div>
+ <button id="rf" style="display:none">Ανανέωση</button>
+</div>
+</div>
+<script src="config.js"></script>
 <script>
 const TOPIC="mk-045691adb7291209eeb9",LIVE=70000;   // «μέσα» = έστειλε σήμα τα τελευταία 70 δευτερόλεπτα
 const m=new Map(),$=id=>document.getElementById(id);
@@ -40,4 +54,31 @@ function draw(){
  $("u").textContent="Διαφορετικές συσκευές τα τελευταία 10 λεπτά: "+m.size;
 }
 setInterval(draw,1000);draw();
+/* ---- ιστορικό επισκέψεων (από το Google Sheet σου) ---- */
+const LOGURL=window.LIVE_LOG_URL;
+function hist(){
+ const box=$("h");
+ if(!LOGURL){box.textContent="Δεν έχει οριστεί το LIVE_LOG_URL στο config.js";return}
+ const k=localStorage.liveKey;
+ if(!k){
+  box.textContent="";
+  const i=document.createElement("input");i.type="password";i.placeholder="Κωδικός προβολής";
+  const b=document.createElement("button");b.textContent="Εμφάνιση";
+  b.onclick=()=>{localStorage.liveKey=i.value.trim();hist()};
+  box.append(i,b);return;
+ }
+ box.textContent="Φόρτωση…";$("rf").style.display="none";
+ fetch(LOGURL+"?k="+encodeURIComponent(k)+"&n=100").then(r=>r.json()).then(j=>{
+  if(!j.ok){localStorage.removeItem("liveKey");box.textContent="Λάθος κωδικός. Ανανέωσε τη σελίδα και ξαναδοκίμασε.";return}
+  box.textContent="";$("rf").style.display="inline-block";
+  if(!j.rows.length){box.textContent="Καμία επίσκεψη ακόμα.";return}
+  j.rows.forEach(r=>{
+   const dt=document.createElement("details"),sm=document.createElement("summary"),p=document.createElement("div");
+   sm.textContent=r[0]+" "+r[1]+" · "+r[4]+" · "+String(r[2]).slice(0,8)+" · επίσκεψη #"+r[3];
+   p.className="det";p.textContent=j.head.map((h,x)=>h+": "+r[x]).join("\n");
+   dt.append(sm,p);box.appendChild(dt);
+  });
+ }).catch(()=>{box.textContent="Δεν φορτώθηκε το ιστορικό."});
+}
+$("rf").onclick=hist;hist();
 </script></body></html>
